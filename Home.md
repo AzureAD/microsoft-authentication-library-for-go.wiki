@@ -1,1 +1,1 @@
-Welcome to the microsoft-authentication-library-for-go wiki!
+The Microsoft Authentication Library for Go enables applications to integrate with the Microsoft identity platform. It allows you to sign in users or apps with Microsoft identities (Azure AD and Microsoft accounts) and obtain tokens to call Microsoft APIs such as Microsoft Graph or your own APIs registered with the Microsoft identity platform. It is built using industry standard OAuth2 and OpenID Connect protocols.
