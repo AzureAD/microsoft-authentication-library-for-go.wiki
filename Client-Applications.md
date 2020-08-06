@@ -17,11 +17,11 @@ publicClientApp, err := msalgo.CreatePublicClientApplication(clientID, authority
 ```
 
 ### Instantiating a Confidential Client application
-To instantiate a confidential client application, you will need a client secret, certificate or assertion JWT.
+To instantiate a confidential client application, you will need a client secret, certificate or assertion JWT. You will need to create a client credential using these.
+
 1. **Instantiating with client secret**
 ```go
-confidentialClientApp := msalgo.CreateConfidentialClientApplicationFromSecret(
-        clientID, authority, clientSecret)
+credential, err := msalgo.CreateClientCredentialFromSecret(clientSecret)
 ```
 
 2. **Instantiating with certificate**
@@ -35,12 +35,16 @@ key, err := ioutil.ReadAll(file)
 if err != nil {
     log.Fatal(err)
 }
-confidentialClientApp := msalgo.CreateConfidentialClientApplicationFromCertificate(
-    clientID, authority, thumbprint, key)
+credential, err  := msalgo.CreateClientCredentialFromCertificate(thumbprint, key)
 ```
 
 3. **Instantiating with assertion JWT**
 ```go
-confidentialClientApp := msalgo.CreateConfidentialClientApplicationFromAssertion(
-    clientID, authority, assertion)
+credential, err := msalgo.CreateClientCredentialFromAssertion(assertion)
+```
+
+After creating these client credentials, you can pass them in to create a `ConfidentialClientApplication`.
+```go
+confidentialClientApp, err := msalgo.CreateConfidentialClientApplication(
+		clientID, authority, credential)
 ```

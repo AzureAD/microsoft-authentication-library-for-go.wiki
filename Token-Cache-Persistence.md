@@ -34,3 +34,8 @@ func (accessor *SampleCacheAccessor) AfterCacheAccess(context *msalgo.CacheConte
 	}
 }
 ```
+
+You can set the `CacheAccessor` of the public/confidential client app instance as follows.
+```go
+clientApp.SetCacheAccessor(sampleCacheAccessor)
+```
