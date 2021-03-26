@@ -14,6 +14,8 @@ It was tested on a SurfaceBook2(Intel(R)Core(TM) i7-8650U CPU @ 1.90GHz, 16GB RA
  
 ## Results
 
+The results below suggest that using the recommended cache partitioning key, it shows constant time lookup regardless of how many items are in the cache.  Ideally the number of tokens per cache partition would be less than 10 tokens but the results are comparable even when the number of tokens per cache partition goes upto a 100.
+
 | Action | Function | # of Tokens | # of Tenants | Tokens per cache partition | Avg Time  | P50 | P95 |
 |-|-|-|-|-|-|-|-|
 | 500 |
