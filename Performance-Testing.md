@@ -6,7 +6,7 @@ Method used for testing is AcquireTokenForClient() and AcquireTokenSilent().
 An external storage was used which was partitioned based on the suggested Cache key given out by MSAL Go. 
 The external storage used is this https://github.com/patrickmn/go-cache
 This scenario is relevant for multi tenant applications.
-The cache key is of the format "clientid_tenant_id_AppTokenCache"
+The cache key is of the format `clientid_tenant_id_AppTokenCache`
 
 The input scenario is there are n number of tenants and t is the total number of tokens.
 So, as an example, 8 tenants will create 8 partitions and t number of tokens are distributed evenly in these partitions.
