@@ -42,6 +42,78 @@ The results below suggest that using the recommended cache partitioning key, it 
 |Populate Cache | AcqTokenClient | 100,000 | 1000 | 100 |  4.069824ms | 3.9866ms | 8.9979ms |
 |Retrieve from Cache | AcqTokenSilent | 100,000 | 1000 | 100 | 8.455385ms | 8.011ms | 13.2243ms |
 
+## Code snippet on how to use the suggested cache partitioning key
+
+Suggested cache key is returned as part of our cache interface.
+Apps will implement a cache accessor and pass it to application object. This is the interface that needs to be implemented:
+```Go
+// ExportReplace is used export or replace what is in the cache.
+type ExportReplace interface {
+	// Replace replaces the cache with what is in external storage.
+	// key is the suggested key which can be used for partioning the cache
+	Replace(cache Unmarshaler, key string)
+	// Export writes the binary representation of the cache (cache.Marshal()) to
+	// external storage. This is considered opaque.
+	// key is the suggested key which can be used for partioning the cache
+	Export(cache Marshaler, key string)
+}
+```
+
+Below is an example of how a sample cache accessor using the partitioning key will look like.
+The external storage used in this example is https://github.com/patrickmn/go-cache
+
+```
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/AzureAD/microsoft-authentication-library-for-go/apps/cache"
+	inmemory "github.com/patrickmn/go-cache"
+)
+
+type TokenCache struct {
+	cache *inmemory.Cache
+}
+
+func (t *TokenCache) Replace(cache cache.Unmarshaler, key string) {
+	data, found := t.cache.Get(key) // This gets the correct partition from the external storage 
+	if !found {
+		log.Println("Didn't find item in cache")
+	}
+	buf, ok := data.([]byte)
+	if !ok {
+		log.Println("Byte conversion didn't work as expected")
+	}
+
+	err := cache.Unmarshal(buf)
+	if err != nil {
+		log.Println(err)
+	}
+}
+
+func (t *TokenCache) Export(cache cache.Marshaler, key string) {
+	data, err := cache.Marshal()
+	if err != nil {
+		log.Println(err)
+	}
+	t.cache.Set(key, data, -1) // This sets the cache key back to data received from MSAL
+}
+```
+
+This is how you can initialize the Token Cache object
+
+``` Go
+var cacheAccessor = &TokenCache{cache: inmemory.New(5*time.Minute, 10*time.Minute)}
+
+```
+
+And finally you pass this `cacheAccessor` to the Application Object
+``` Go
+app = confidential.New("client_id", credential, confidential.WithAuthority("authority_url", confidential.WithCacheAccessor(cacheAccessor)) 
+```
+
 ## Future work
 
 We continue to invest in the performance testing. Future work includes increasing the number of metrics (ex. cache size growth) and test cases, running the performance tests on a regular schedule, creating more reports (ex. via App Insights).
