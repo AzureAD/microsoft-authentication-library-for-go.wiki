@@ -2,7 +2,7 @@ This summarizes the very first performance testing done with MSAL Go. Below is a
 
 ## Test set up
 
-Method used for testing is AcquireTokenForClient().
+Method used for testing is AcquireTokenForClient() and AcquireTokenSilent().
 An external storage was used which was partitioned based on the suggested Cache key given out by MSAL Go. 
 The external storage used is this https://github.com/patrickmn/go-cache
 This scenario is relevant for multi tenant applications.
