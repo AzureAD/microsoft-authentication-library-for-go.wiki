@@ -38,6 +38,40 @@ sub | {ClientID} | The "sub" (subject) claim identifies the subject of the JWT. 
 kid | {Certificate Thumbprint} | The X.509 certificate hash's (also known as the cert's SHA-1 thumbprint) Hex representation encoded as a Base64url string value. For example, given an X.509 certificate hash of 84E05C1D98BCE3A5421D225B140B36E86A3D5534 (Hex), the kid claim would be hOBcHZi846VCHSJbFAs26Go9VTQ= (Base64url).
 x5c | {Certificate Public Key Value} (**Optional** - only when wanting to use SNI described below) | The "x5c" (X.509 certificate chain) Header Parameter contains the X.509 public key certificate or certificate chain [RFC5280] corresponding to the key used to digitally sign the JWS. The certificate or certificate chain is represented as a JSON array of certificate value strings. Each string in the array is a base64-encoded (not base64url-encoded) DER [ITU.X690.2008] PKIX certificate value.
 
+Here is am example code snippet of how `ComputeAssertion()` mentioned above with all the claims in the table would look like:
+
+`issuer` is the clientId of your application.
+
+`aud` is the audience  - `${authority}/oauth2/v2.0` for AAD.
+
+`cert` is your certfile and `key` is the private key for signing the assertion.
+```Go
+func ComputeAssertion(issuer string, aud string, cert  *x509.Certificate, key crypto.PrivateKey) string {
+    expires := time.Now().Add(10 * time.Minute)
+    token := jwt.NewWithClaims(jwt.SigningMethodRS256, jwt.MapClaims{
+	"aud": aud, // Format - ${authority}/oauth2/v2.0/token
+	"exp": strconv.FormatInt(expires.Unix(), 10), // 10 minutes
+	"iss": issuer,
+	"jti": uuid.New().String(),
+	"nbf": strconv.FormatInt(time.Now().Unix(), 10),
+	"sub": issuer,
+    })
+    //alg represents the desired signing algorithm, which is SHA-256 in this case
+    //kid represents the certificate thumbprint
+    certHash:= sha1.Sum(cert.Raw)
+    token.Header = map[string]interface{}{
+		"alg": "RS256",
+		"typ": "JWT",
+		"kid": base64.StdEncoding.EncodeToString(certHarsh[:]),
+    }
+    assertion, err := token.SignedString(key)
+    if err != nil {
+        // handle error
+    }
+    return assertion
+
+```
+
 In order to reduce the amount of overhead needed to perform this authentication, it is recommended to cache the assertion for the duration of the expiration time. 
 
 ### Subject Name Issuer Authentication
