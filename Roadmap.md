@@ -1,4 +1,3 @@
-## Roadmap
 
 Date | Release | Main features
 -----| ------- | ---------|
