@@ -18,4 +18,4 @@ The following description is derived from Matt Bearup, a software developer from
 
 PS: This is [an internal wiki page](https://aadwiki.windows-int.net/index.php?title=Subject_Name_and_Issuer_Authentication) that our service team always references to.
 
-## [**SNI Demo Video**](https://msit.microsoftstream.com/video/d9a00840-98dc-b561-776f-f1ebd38ce729)
+## [**SNI Demo Video (Internal only)**](https://msit.microsoftstream.com/video/d9a00840-98dc-b561-776f-f1ebd38ce729)
